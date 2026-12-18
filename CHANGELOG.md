@@ -2,6 +2,12 @@
 
 ## master
 
+## 0.7.9 (2026-12-18)
+
+- Revert initializer order change. ([@palkan][])
+
+  See [#319](https://github.com/palkan/action_policy/issues/319)
+
 ## 0.7.8 (2026-11-03)
 
 - Improve policy caching (less key calculations, fixed collisions). ([@palkan][])
