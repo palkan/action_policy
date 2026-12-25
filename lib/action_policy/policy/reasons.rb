@@ -215,8 +215,6 @@ module ActionPolicy
           inline_reasons ? result.reasons.merge(res.reasons) : result.reasons.add(policy, rule, res.details)
         end
 
-        res.clear_details
-
         res.success?
       end
 
