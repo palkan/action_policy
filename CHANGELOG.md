@@ -2,6 +2,8 @@
 
 ## master
 
+- Keep the details of a failure reason when the same rule has already been checked on the policy. ([@vikashagarwal][])
+
 ## 0.7.9 (2026-12-18)
 
 - Revert initializer order change. ([@palkan][])
@@ -579,3 +581,4 @@ This value is now stored in a cache (if any) instead of just the call result (`t
 [@sedubois]: https://github.com/sedubois
 [@Pagehey]: https://github.com/Pagehey
 [@czj]: https://github.com/czj
+[@vikashagarwal]: https://github.com/vikashagarwal

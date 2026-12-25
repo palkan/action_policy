@@ -192,6 +192,10 @@ class TestFailuresWithDetailsPolicy < Minitest::Test
       check?(:admin?) || check?(:manager?) || check?(:superman?)
     end
 
+    def destroy?
+      check?(:admin?)
+    end
+
     def admin?
       details[:name] = user.name
       user.name == "admin"
@@ -242,6 +246,16 @@ class TestFailuresWithDetailsPolicy < Minitest::Test
     assert_equal({
       detailed: [{kill?: {role: "admin"}, feed?: {some: "stuff"}}]
     }, details)
+  end
+
+  def test_details_of_a_rule_checked_before
+    policy = UserPolicy.new user: User.new("gusto")
+
+    refute policy.apply(:create?)
+    refute policy.apply(:destroy?)
+
+    assert_equal({user: [{admin?: {name: "gusto"}}]}, policy.result.reasons.details)
+    assert_equal({name: "gusto"}, policy.result.all_details)
   end
 
   def test_all_details
