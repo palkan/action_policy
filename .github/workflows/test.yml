@@ -3,7 +3,7 @@ name: Build
 on:
   push:
     branches:
-    - master
+      - master
   pull_request:
   workflow_dispatch:
 
@@ -19,33 +19,33 @@ jobs:
       fail-fast: false
       matrix:
         ruby: ["3.3"]
-        gemfile: [
-          "gemfiles/rails8.gemfile"
-        ]
+        gemfile: ["gemfiles/rails8.gemfile"]
         include:
-        - ruby: "3.0"
-          gemfile: "gemfiles/rails6.gemfile"
-        - ruby: "3.1"
-          gemfile: "gemfiles/rails7.gemfile"
-        - ruby: "3.2"
-          gemfile: "gemfiles/rails7.gemfile"
-        - ruby: "3.3"
-          gemfile: "gemfiles/rails71.gemfile"
-        - ruby: "4.0"
-          gemfile: "gemfiles/rails8.gemfile"
-        - ruby: "3.4"
-          gemfile: "gemfiles/railsmaster.gemfile"
+          - ruby: "3.0"
+            gemfile: "gemfiles/rails6.gemfile"
+          - ruby: "3.1"
+            gemfile: "gemfiles/rails7.gemfile"
+          - ruby: "3.2"
+            gemfile: "gemfiles/rails7.gemfile"
+          - ruby: "3.3"
+            gemfile: "gemfiles/rails71.gemfile"
+          - ruby: "4.0"
+            gemfile: "gemfiles/rails8.gemfile"
+          - ruby: "4.1"
+            gemfile: "gemfiles/rails8.gemfile"
+          - ruby: "3.4"
+            gemfile: "gemfiles/railsmaster.gemfile"
     steps:
-    - uses: actions/checkout@v6
-    - uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: ${{ matrix.ruby }}
-        bundler-cache: true
-    - name: Run Ruby Next
-      run: bundle exec rake nextify
-    - name: Run Minitest tests
-      run: |
-        bundle exec rake test
-    - name: Run RSpec tests
-      run: |
-        bundle exec rspec --force-color
+      - uses: actions/checkout@v6
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - name: Run Ruby Next
+        run: bundle exec rake nextify
+      - name: Run Minitest tests
+        run: |
+          bundle exec rake test
+      - name: Run RSpec tests
+        run: |
+          bundle exec rspec --force-color

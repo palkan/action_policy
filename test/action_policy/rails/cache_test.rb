@@ -91,4 +91,23 @@ class TestRailsPolicyCache < Minitest::Test
     policy = UserPolicy.new AR::User.new(name: "Moo"), user: user
     assert policy.apply(:show?)
   end
+
+  def test_process_local_keys_bypass_the_cache_store
+    store = ActionPolicy.cache_store
+    def store.read(key)
+      raise "Unexpected cache read for #{key}"
+    end
+
+    partial = AR::User.select(:id, :name).find(guest.id)
+    [AR::User.new(name: "Moo"), partial].each do |record|
+      assert UserPolicy.new(record, user: guest).apply(:show?)
+    end
+
+    assert UserPolicy.new(guest, user: AR::User.new).apply(:show?)
+
+    policy = UserPolicy.new(guest, user: guest)
+    assert_equal :fresh, policy.cache(:custom, AR::User.new) { :fresh }
+    assert_equal :fresh, policy.cache(:custom, AR::User.all) { :fresh }
+    assert_empty store.store
+  end
 end

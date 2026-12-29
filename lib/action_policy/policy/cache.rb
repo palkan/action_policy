@@ -5,8 +5,8 @@ require "action_policy/version"
 module ActionPolicy # :nodoc:
   using RubyNext
 
-  # By default cache namespace (or prefix) contains major and minor version of the gem
-  CACHE_NAMESPACE = "acp:#{ActionPolicy::VERSION.split(".").take(2).join(".")}"
+  # Include the gem's major and minor versions and the cache key format version.
+  CACHE_NAMESPACE = "acp:#{ActionPolicy::VERSION.split(".").take(2).join(".")}:v2"
 
   require "action_policy/ext/policy_cache_key"
 
@@ -26,15 +26,20 @@ module ActionPolicy # :nodoc:
       def cache_namespace() = ActionPolicy::CACHE_NAMESPACE
 
       def cache_key(*parts)
-        [
-          cache_namespace,
-          *parts
-        ].map { it._policy_cache_key }.join("/")
+        [cache_namespace, *parts].map do |part|
+          key = part._policy_cache_key
+          return nil if key.nil?
+
+          key
+        end.join("/")
       end
 
       def rule_cache_key(rule)
+        context_key = context_cache_key
+        return if context_key.nil?
+
         cache_key(
-          context_cache_key,
+          context_key,
           record,
           self.class,
           rule
@@ -42,12 +47,18 @@ module ActionPolicy # :nodoc:
       end
 
       def context_cache_key
-        authorization_context.map { _2._policy_cache_key.to_s }.join("/")
+        authorization_context.map do |_, value|
+          key = value._policy_cache_key
+          return nil if key.nil?
+
+          key
+        end.join("/")
       end
 
       def apply_with_cache(rule)
         options = self.class.cached_rules.fetch(rule)
         key = rule_cache_key(rule)
+        return yield if key.nil?
 
         ActionPolicy.cache_store.then do |store|
           result = store.read(key)
@@ -70,6 +81,8 @@ module ActionPolicy # :nodoc:
 
       def cache(*parts, **options)
         key = cache_key(*parts)
+        return yield if key.nil?
+
         ActionPolicy.cache_store.then do |store|
           res = store.read(key)
           next res unless res.nil?

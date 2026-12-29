@@ -35,6 +35,16 @@ class TestPolicyCacheKey < Minitest::Test
     assert_equal obj.object_id.to_s, obj._policy_cache_key(use_object_id: true)
   end
 
+  def test_nil_policy_cache_key_only_falls_back_to_object_id_for_memoization
+    obj = CachedKey.new
+    def obj.policy_cache_key
+      nil
+    end
+
+    assert_nil obj._policy_cache_key
+    assert_equal obj.object_id.to_s, obj._policy_cache_key(use_object_id: true)
+  end
+
   def test_raise_without_fallback
     assert_raises ArgumentError do
       Base.new._policy_cache_key

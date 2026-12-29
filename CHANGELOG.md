@@ -2,6 +2,8 @@
 
 ## master
 
+- Restrict the `object_id` fallback to local memoization. Rules and explicit `cache` calls skip the cache store when any component returns a nil cache key.
+
 - Keep the details of a failure reason when the same rule has already been checked on the policy. ([@vikashagarwal][])
 
 ## 0.7.9 (2026-12-18)

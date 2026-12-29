@@ -26,8 +26,8 @@ class TestRailtie < Minitest::Test
   def test_active_record_extensions
     relation = AR::User.all
     assert_no_queries do
-      was_key = relation._policy_cache_key
-      assert_equal was_key, relation._policy_cache_key
+      assert_nil relation._policy_cache_key
+      assert_equal relation.object_id.to_s, relation._policy_cache_key(use_object_id: true)
     end
   end
 end
@@ -62,10 +62,9 @@ class TestActiveRecordPolicyCacheKey < Minitest::Test
     assert UsersController.new.allowed_to?(:show?, partial_user, with: PartialUserPolicy)
   end
 
-  def test_partially_selected_records_do_not_share_a_cache_entry
-    refute_equal(
-      AR::User.select(:id, :name).find(user.id).policy_cache_key,
-      AR::User.select(:id, :name).find(user.id).policy_cache_key
-    )
+  def test_partially_selected_records_only_have_local_keys
+    partial = AR::User.select(:id, :name).find(user.id)
+    assert_nil partial._policy_cache_key
+    assert_equal partial.object_id.to_s, partial._policy_cache_key(use_object_id: true)
   end
 end

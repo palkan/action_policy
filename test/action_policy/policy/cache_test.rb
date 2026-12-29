@@ -90,6 +90,20 @@ class TestCache < Minitest::Test
 
   attr_reader :guest
 
+  def test_nil_context_key_prevents_reusing_an_authorization
+    admin = CacheableUser.new("admin")
+    [admin, guest].each do |user|
+      def user.policy_cache_key
+        nil
+      end
+    end
+
+    record = CacheableUser.new("member")
+    assert TestPolicy.new(record, user: admin).apply(:manage?)
+    refute TestPolicy.new(record, user: guest).apply(:manage?)
+    assert_empty ActionPolicy.cache_store.store
+  end
+
   def test_cache
     user = CacheableUser.new("admin")
 

@@ -5,7 +5,7 @@
 # See https://github.com/palkan/action_policy/issues/55
 ActiveRecord::Relation.include(Module.new do
   def policy_cache_key
-    object_id
+    nil
   end
 
   # Explicitly define the policy_class method to avoid
@@ -19,9 +19,10 @@ end)
 # Ensure non-persistent models are not cached as a single entry
 ActiveRecord::Base.include(Module.new do
   def policy_cache_key
-    return object_id.to_s unless persisted?
+    return unless persisted?
+    return if id.nil?
     # A select leaving updated_at out makes cache_version raise MissingAttributeError
-    return object_id.to_s if !has_attribute?("updated_at") && self.class.attribute_types.key?("updated_at")
+    return if !has_attribute?("updated_at") && self.class.attribute_types.key?("updated_at")
 
     cache_key_with_version
   end

@@ -3,8 +3,8 @@
 module ActionPolicy
   module Ext
     # Adds #_policy_cache_key method to Object,
-    # which just call #policy_cache_key or #cache_key
-    # or #object_id (if `use_object_id` parameter is set to true).
+    # which returns nil when an object opts out of long-lived caching.
+    # Only local memoization can fall back to #object_id.
     #
     # For other core classes returns string representation.
     #
@@ -12,13 +12,19 @@ module ActionPolicy
     module PolicyCacheKey # :nodoc: all
       refine Object do
         def _policy_cache_key(use_object_id: false)
-          return policy_cache_key if respond_to?(:policy_cache_key)
-          return cache_key_with_version if respond_to?(:cache_key_with_version)
-          return cache_key if respond_to?(:cache_key)
+          key = if respond_to?(:policy_cache_key)
+            policy_cache_key
+          elsif respond_to?(:cache_key_with_version)
+            cache_key_with_version
+          elsif respond_to?(:cache_key)
+            cache_key
+          elsif !use_object_id
+            raise ArgumentError, "object is not cacheable"
+          end
 
-          return object_id.to_s if use_object_id == true
+          return object_id.to_s if key.nil? && use_object_id
 
-          raise ArgumentError, "object is not cacheable"
+          key
         end
       end
 

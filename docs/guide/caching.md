@@ -174,11 +174,15 @@ By default, Action Policy builds a cache key using the following scheme (defined
 "/#{record.policy_cache_key}/#{policy.class.name}/#{rule}"
 ```
 
-Where `cache_namespace` is equal to `"acp:#{MAJOR_GEM_VERSION}.#{MINOR_GEM_VERSION}"`, and `context_cache_key` is a concatenation of all authorization contexts cache keys (in the same order as they are defined in the policy class).
+The default `cache_namespace` is `"acp:#{MAJOR_GEM_VERSION}.#{MINOR_GEM_VERSION}:v2"`. The `v2` suffix prevents reuse of entries written before the `object_id` fix. The `context_cache_key` combines the authorization context keys in the order defined by the policy class.
 
 If any object does not respond to `#policy_cache_key`, we fallback to `#cache_key` (or `#cache_key_with_version` for modern Rails versions). If `#cache_key` is not defined, an `ArgumentError` is raised.
 
 **NOTE:** if your `#cache_key` method is performance-heavy (e.g. like the `ActiveRecord::Relation`'s one), we recommend to explicitly define the `#policy_cache_key` method on the corresponding class to avoid unnecessary load. See also [action_policy#55](https://github.com/palkan/action_policy/issues/55).
+
+Return `nil` from `#policy_cache_key` when an object has no stable key across workers and restarts. Action Policy then skips cache store reads and writes for any rule or explicit `cache` call whose key includes that object. Local policy memoization still uses `object_id` as a fallback.
+
+By default, Active Record relations, new or destroyed records, records without an ID, and records loaded without an existing `updated_at` column return `nil`.
 
 You can define your own `rule_cache_key` / `cache_namespace` / `context_cache_key` methods for policy class to override this logic.
 
@@ -238,13 +242,13 @@ That's pretty easy: just override `cache_namespace` method in your `ApplicationP
 ```ruby
 class ApplicationPolicy < ActionPolicy::Base
   # It's a good idea to store the changing part in the constant
-  CACHE_VERSION = "v2".freeze
+  CACHE_VERSION = "1".freeze
 
   # or even from the env variable
-  # CACHE_VERSION = ENV.fetch("POLICY_CACHE_VERSION", "v2").freeze
+  # CACHE_VERSION = ENV.fetch("POLICY_CACHE_VERSION", "1").freeze
 
   def cache_namespace
-    "action_policy::#{CACHE_VERSION}"
+    "#{super}:#{CACHE_VERSION}"
   end
 end
 ```
