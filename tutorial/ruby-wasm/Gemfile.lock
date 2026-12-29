@@ -1,7 +1,7 @@
 PATH
   remote: ../..
   specs:
-    action_policy (0.7.9)
+    action_policy (0.7.10)
       ruby-next (>= 1.0)
 
 GEM
@@ -112,6 +112,7 @@ GEM
       net-smtp
     marcel (1.0.4)
     mini_mime (1.1.5)
+    mini_portile2 (2.8.9)
     minitest (5.26.2)
     net-imap (0.5.8)
       date
@@ -123,6 +124,9 @@ GEM
     net-smtp (0.5.1)
       net-protocol
     nio4r (2.7.4)
+    nokogiri (1.18.8)
+      mini_portile2 (~> 2.8.2)
+      racc (~> 1.4)
     nokogiri (1.18.8-aarch64-linux-gnu)
       racc (~> 1.4)
     nokogiri (1.18.8-aarch64-linux-musl)
@@ -205,12 +209,18 @@ GEM
     ruby-next-core (1.2.0)
     ruby-next-parser (3.4.0.2)
       parser (>= 3.0.3.1)
-    ruby_wasm (2.7.1)
-    ruby_wasm (2.7.1-aarch64-linux)
-    ruby_wasm (2.7.1-aarch64-linux-musl)
-    ruby_wasm (2.7.1-arm64-darwin)
-    ruby_wasm (2.7.1-x86_64-darwin)
-    ruby_wasm (2.7.1-x86_64-linux)
+    ruby_wasm (2.11.1)
+      logger
+    ruby_wasm (2.11.1-aarch64-linux)
+      logger
+    ruby_wasm (2.11.1-aarch64-linux-musl)
+      logger
+    ruby_wasm (2.11.1-arm64-darwin)
+      logger
+    ruby_wasm (2.11.1-x86_64-darwin)
+      logger
+    ruby_wasm (2.11.1-x86_64-linux)
+      logger
     securerandom (0.4.1)
     stringio (3.1.7)
     thor (1.3.2)
