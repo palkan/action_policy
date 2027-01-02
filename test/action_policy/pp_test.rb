@@ -33,6 +33,10 @@ class PrettyPrintPolicy < ActionPolicy::Base
     jard # rubocop:disable Lint/Debugger
     user.admin?
   end
+
+  def multibyte?
+    user.name != "名前" && access_feed?
+  end
 end
 
 class TestPrettyPrint < Minitest::Test
@@ -118,5 +122,16 @@ class TestPrettyPrint < Minitest::Test
     EXPECTED
 
     assert_output(expected) { policy.pp(:admind_jard?) }
+  end
+
+  def test_rule_with_multibyte_characters
+    expected = <<~EXPECTED
+      PrettyPrintPolicy#multibyte?
+      ↳ user.name != "名前" #=> true
+        AND
+        access_feed? #=> true
+    EXPECTED
+
+    assert_output(expected) { policy.pp(:multibyte?) }
   end
 end

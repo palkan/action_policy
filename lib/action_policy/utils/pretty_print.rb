@@ -41,7 +41,7 @@ module ActionPolicy
     FALSE = "\e[31mfalse\e[0m"
 
     class Visitor
-      attr_reader :lines, :object, :source
+      attr_reader :lines, :object
       attr_accessor :indent
 
       def initialize(object)
@@ -51,7 +51,6 @@ module ActionPolicy
       def collect(ast)
         @lines = []
         @indent = 0
-        @source = ast.source.source
         ast = ast.value.child_nodes[0].child_nodes[0].body
 
         visit_node(ast)
@@ -68,7 +67,7 @@ module ActionPolicy
       end
 
       def expression_with_result(sexp)
-        expression = source[sexp.location.start_offset...sexp.location.end_offset]
+        expression = sexp.slice
         "#{expression} #=> #{PrettyPrint.colorize(eval_exp(expression))}"
       end
 
@@ -149,7 +148,7 @@ module ActionPolicy
     end
 
     self.ignore_expressions = [
-      /^\s*binding\.(pry|irb)\s*$/s
+      /^\s*binding\.(pry|irb)\s*$/
     ]
   end
 end
