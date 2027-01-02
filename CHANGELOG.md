@@ -2,6 +2,8 @@
 
 ## master
 
+- Fix `#pp` and `#inspect_rule` for rules with non-ASCII characters. ([@yuuki4135][])
+
 ## 0.7.10 (2026-12-29)
 
 - Restrict the `object_id` fallback to local memoization. Rules and explicit `cache` calls skip the cache store when any component returns a nil cache key.
@@ -586,3 +588,4 @@ This value is now stored in a cache (if any) instead of just the call result (`t
 [@Pagehey]: https://github.com/Pagehey
 [@czj]: https://github.com/czj
 [@vikashagarwal]: https://github.com/vikashagarwal
+[@yuuki4135]: https://github.com/yuuki4135
